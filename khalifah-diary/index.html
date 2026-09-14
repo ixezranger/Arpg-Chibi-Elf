@@ -363,7 +363,7 @@
       <p class="footer-source">
         Data waktu solat: <a href="https://www.e-solat.gov.my" target="_blank" rel="noopener">e-solat.gov.my</a> (JAKIM)
       </p>
-      <p class="footer-copy">© 2026 Khalifah Diary · Dibina dengan ❤ untuk Umat Islam Malaysia</p>
+      <p class="footer-copy">© 2026 Khalifah Diary · Fastaqim: Keindahan Seni, Manfaat Ummah</p>
     </div>
   </footer>
 
