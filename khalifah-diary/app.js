@@ -414,37 +414,43 @@ const MY_HIJRI_MONTH_STARTS = [
   [2026,  6, 17, 1448,  1],  // 1 Muharram 1448H    <- Awal Muharram 2026 (disahkan)
   [2026,  7, 17, 1448,  2],  // 1 Safar 1448H       <- 30 Jul 2026 = 14 Safar (takwim JAKIM)
   [2026,  8, 15, 1448,  3],  // 1 Rabiulawal 1448H  <- 12 RA = 26 Ogos 2026
-  [2026,  9, 14, 1448,  4],  // 1 Rabiulakhir 1448H
-  [2026, 10, 13, 1448,  5],  // 1 Jamadilawal 1448H
-  [2026, 11, 12, 1448,  6],  // 1 Jamadilakhir 1448H
-  [2026, 12, 11, 1448,  7],  // 1 Rejab 1448H
-  [2027,  1, 10, 1448,  8],  // 1 Syaaban 1448H
-  [2027,  2,  8, 1448,  9],  // 1 Ramadan 1448H
-  [2027,  3, 10, 1448, 10],  // 1 Syawal 1448H
-  [2027,  4,  8, 1448, 11],  // 1 Zulkaedah 1448H
-  [2027,  5,  8, 1448, 12],  // 1 Zulhijjah 1448H
-  [2027,  6,  6, 1449,  1],  // 1 Muharram 1449H
-  [2027,  7,  6, 1449,  2],  // 1 Safar 1449H
-  [2027,  8,  4, 1449,  3],  // 1 Rabiulawal 1449H
-  [2027,  9,  3, 1449,  4],  // 1 Rabiulakhir 1449H
-  [2027, 10,  2, 1449,  5],  // 1 Jamadilawal 1449H
-  [2027, 11,  1, 1449,  6],  // 1 Jamadilakhir 1449H
-  [2027, 11, 30, 1449,  7],  // 1 Rejab 1449H
-  [2027, 12, 30, 1449,  8],  // 1 Syaaban 1449H
-  [2028,  1, 28, 1449,  9],  // 1 Ramadan 1449H
-  [2028,  2, 27, 1449, 10],  // 1 Syawal 1449H
-  [2028,  3, 27, 1449, 11],  // 1 Zulkaedah 1449H
-  [2028,  4, 26, 1449, 12],  // 1 Zulhijjah 1449H
+  [2026,  9, 13, 1448,  4],  // 1 Rabiulakhir 1448H <- 14 Sep 2026 = 2 Rabiulakhir (portal e-solat)
+  [2026, 10, 12, 1448,  5],  // 1 Jamadilawal 1448H
+  [2026, 11, 11, 1448,  6],  // 1 Jamadilakhir 1448H
+  [2026, 12, 10, 1448,  7],  // 1 Rejab 1448H
+  [2027,  1,  9, 1448,  8],  // 1 Syaaban 1448H
+  [2027,  2,  7, 1448,  9],  // 1 Ramadan 1448H
+  [2027,  3,  9, 1448, 10],  // 1 Syawal 1448H
+  [2027,  4,  7, 1448, 11],  // 1 Zulkaedah 1448H
+  [2027,  5,  7, 1448, 12],  // 1 Zulhijjah 1448H
+  [2027,  6,  5, 1449,  1],  // 1 Muharram 1449H
+  [2027,  7,  5, 1449,  2],  // 1 Safar 1449H
+  [2027,  8,  3, 1449,  3],  // 1 Rabiulawal 1449H
+  [2027,  9,  2, 1449,  4],  // 1 Rabiulakhir 1449H
+  [2027, 10,  1, 1449,  5],  // 1 Jamadilawal 1449H
+  [2027, 10, 31, 1449,  6],  // 1 Jamadilakhir 1449H
+  [2027, 11, 29, 1449,  7],  // 1 Rejab 1449H
+  [2027, 12, 29, 1449,  8],  // 1 Syaaban 1449H
+  [2028,  1, 27, 1449,  9],  // 1 Ramadan 1449H
+  [2028,  2, 26, 1449, 10],  // 1 Syawal 1449H
+  [2028,  3, 26, 1449, 11],  // 1 Zulkaedah 1449H
+  [2028,  4, 25, 1449, 12],  // 1 Zulhijjah 1449H
 ];
 
 // Coverage bounds of the takwim table above. A Hijri month never exceeds 30
 // days, so +29 days past the final tabulated start is the last date it can
 // legitimately describe.
-const TAKWIM_FIRST    = MY_HIJRI_MONTH_STARTS[0];
-const TAKWIM_LAST     = MY_HIJRI_MONTH_STARTS[MY_HIJRI_MONTH_STARTS.length - 1];
-const TAKWIM_START_MS = new Date(TAKWIM_FIRST[0], TAKWIM_FIRST[1] - 1, TAKWIM_FIRST[2]).getTime();
-const TAKWIM_END_MS   = new Date(TAKWIM_LAST[0],  TAKWIM_LAST[1]  - 1, TAKWIM_LAST[2]).getTime()
-                        + 29 * 86400000;
+// Recomputed whenever the table is corrected from JAKIM's API (see below).
+let TAKWIM_FIRST, TAKWIM_LAST, TAKWIM_START_MS, TAKWIM_END_MS;
+
+function recomputeTakwimBounds() {
+  TAKWIM_FIRST    = MY_HIJRI_MONTH_STARTS[0];
+  TAKWIM_LAST     = MY_HIJRI_MONTH_STARTS[MY_HIJRI_MONTH_STARTS.length - 1];
+  TAKWIM_START_MS = new Date(TAKWIM_FIRST[0], TAKWIM_FIRST[1] - 1, TAKWIM_FIRST[2]).getTime();
+  TAKWIM_END_MS   = new Date(TAKWIM_LAST[0],  TAKWIM_LAST[1]  - 1, TAKWIM_LAST[2]).getTime()
+                    + 29 * 86400000;
+}
+recomputeTakwimBounds();
 
 function isInTakwim(ms) { return ms >= TAKWIM_START_MS && ms <= TAKWIM_END_MS; }
 
@@ -470,6 +476,86 @@ function toHijriMY(date) {
   }
   const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   return toHijri(y, m, d);
+}
+
+// ═══════════════════════════════════════════
+// JAKIM TAKWIM CALIBRATION
+// The e-solat API we already call for prayer times also returns
+// JAKIM's own Hijri date for that day (e.g. "1448-04-02"). One
+// such pair pins the start of that Hijri month exactly, so we
+// fold it back into the table above instead of trusting our own
+// estimate. Corrections persist in localStorage, so once a month
+// has been seen once it stays right even offline.
+//
+// This is what stops the calendar drifting a day out of step with
+// e-solat: the months JAKIM has published correct themselves.
+// ═══════════════════════════════════════════
+const HIJRI_TAKWIM_KEY = 'kd_takwim_jakim_v1';
+
+function setHijriMonthStart(gy, gm, gd, hy, hm) {
+  const i = MY_HIJRI_MONTH_STARTS.findIndex(r => r[3] === hy && r[4] === hm);
+  if (i >= 0) {
+    const r = MY_HIJRI_MONTH_STARTS[i];
+    if (r[0] === gy && r[1] === gm && r[2] === gd) return false; // already correct
+    MY_HIJRI_MONTH_STARTS[i] = [gy, gm, gd, hy, hm];
+  } else {
+    MY_HIJRI_MONTH_STARTS.push([gy, gm, gd, hy, hm]);
+  }
+  MY_HIJRI_MONTH_STARTS.sort((a, b) =>
+    new Date(a[0], a[1] - 1, a[2]) - new Date(b[0], b[1] - 1, b[2]));
+  recomputeTakwimBounds();
+  return true;
+}
+
+function loadHijriTakwimCache() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HIJRI_TAKWIM_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      saved.forEach(r => {
+        if (Array.isArray(r) && r.length === 5 && r.every(n => Number.isInteger(n))) {
+          setHijriMonthStart(r[0], r[1], r[2], r[3], r[4]);
+        }
+      });
+    }
+  } catch (_) { /* corrupt or unavailable storage — ignore */ }
+}
+
+function saveHijriTakwimCache(row) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HIJRI_TAKWIM_KEY) || '[]');
+    const kept = (Array.isArray(saved) ? saved : [])
+      .filter(r => !(Array.isArray(r) && r[3] === row[3] && r[4] === row[4]));
+    kept.push(row);
+    localStorage.setItem(HIJRI_TAKWIM_KEY, JSON.stringify(kept.slice(-48)));
+  } catch (_) { /* storage full or blocked — correction still applies in memory */ }
+}
+
+// e-solat returns the day as "14-Sep-2026"; fall back to the device date.
+const ESOLAT_MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseEsolatDate(str) {
+  const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(String(str || '').trim());
+  if (!m) return null;
+  const mi = ESOLAT_MONTHS.indexOf(m[2].toLowerCase());
+  if (mi < 0) return null;
+  const d = new Date(+m[3], mi, +m[1]);
+  return d.getDate() === +m[1] ? d : null;
+}
+
+// "1448-04-02" for a known Gregorian day => 1 Rabiulakhir 1448 is 2 days earlier.
+function calibrateHijriFromJakim(hijriStr, gregDate) {
+  const m = /^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(hijriStr || '').trim());
+  if (!m) return false;
+  const hy = +m[1], hm = +m[2], hd = +m[3];
+  if (hm < 1 || hm > 12 || hd < 1 || hd > 30) return false;
+
+  const start = new Date(gregDate.getFullYear(), gregDate.getMonth(), gregDate.getDate() - (hd - 1));
+  const row = [start.getFullYear(), start.getMonth() + 1, start.getDate(), hy, hm];
+  if (!setHijriMonthStart(row[0], row[1], row[2], row[3], row[4])) return false;
+
+  saveHijriTakwimCache(row);
+  updateClock();                              // refresh hero Hijri line
+  renderCalendar(calYear, calMonth, null);    // refresh calendar cells
+  return true;
 }
 
 function hijriDay(date) {
@@ -760,6 +846,11 @@ async function fetchPrayerTimes(zone) {
     const data = await fetchWithFallback(zone);
     prayerData = data.prayerTime[0];
     loading.style.display = 'none';
+
+    // JAKIM ships the authoritative Hijri date alongside the prayer
+    // times — use it to correct our takwim table for this month.
+    calibrateHijriFromJakim(prayerData.hijri, parseEsolatDate(prayerData.date) || new Date());
+
     renderPrayerCards(prayerData);
 
     const bearing = data.bearing || '';
@@ -1481,6 +1572,7 @@ function initAgeCalculator() {
 // INIT
 // ═══════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
+  loadHijriTakwimCache();   // apply any JAKIM corrections learned earlier
   initParticles();
   initStars();
   initNavbar();
